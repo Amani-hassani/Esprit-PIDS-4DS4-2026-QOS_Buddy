@@ -80,6 +80,10 @@ episodes from a chronological hold-out set** (later in time than all training da
 **The hybrid cuts regret by 31% compared with the rule baseline** (0.023 vs 0.033). It closes **80%** of the gap
 between random and oracle performance.
 
+A paired bootstrap over the 111 episodes (20,000 resamples) gives a **95% CI of 7%–59%** for the regret reduction, and a
+Wilcoxon signed-rank test gives p = 0.035. The two policies disagree on 17 of the 111 episodes: the hybrid does better on
+11 and worse on 6. Most of the gain comes from coverage-hole and SINR-degradation incidents.
+
 <details>
 <summary><b>Method and honest caveats (click to expand)</b></summary>
 
