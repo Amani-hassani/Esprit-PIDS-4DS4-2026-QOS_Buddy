@@ -40,7 +40,8 @@
   Actions CI workflow.
 - **Human approval gate (designer).** Designed the human-in-the-loop step where an operator approves or rejects every
   proposed fix before anything is executed.
-- **Platform integration.** Connected the agents through Keycloak SSO/RBAC, Redis Streams consumer groups with retries
+- **Final application integration.** Integrated all six agents and their features into the final application, connecting
+  them through Keycloak SSO/RBAC, Redis Streams consumer groups with retries
   and dead-letter handling, OpenTelemetry/Jaeger tracing and health-checked Docker Compose services.
 
 ## 🏗️ How the agents work together
