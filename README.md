@@ -35,9 +35,11 @@
 
 - **Leadership.** Led a six-person team, designed the multi-agent architecture and its contracts, and reviewed and
   merged teammates' work.
-- **Optimization Agent (owner).** Built it end to end: the policy benchmark, the hybrid orchestrator, the policy gate
-  with human approval, the FastAPI service and Svelte UI, MLflow experiment and prompt tracking, Jira ticketing,
-  98 test cases and a GitHub Actions CI workflow.
+- **Optimization Agent (owner).** Built it end to end: the policy benchmark, the hybrid orchestrator, the policy gate,
+  the FastAPI service and Svelte UI, MLflow experiment and prompt tracking, Jira ticketing, 98 test cases and a GitHub
+  Actions CI workflow.
+- **Human approval gate (designer).** Designed the human-in-the-loop step where an operator approves or rejects every
+  proposed fix before anything is executed.
 - **Platform integration.** Connected the agents through Keycloak SSO/RBAC, Redis Streams consumer groups with retries
   and dead-letter handling, OpenTelemetry/Jaeger tracing and health-checked Docker Compose services.
 
@@ -51,7 +53,7 @@ flowchart LR
     DET --> DIAG["🔎 Diagnostic<br/>root cause · FAISS similarity"]
     PRED --> DIAG
     DIAG --> OPT["🎯 Optimization<br/>hybrid bandit policy<br/>+ policy gate"]
-    OPT --> HUM{"👤 Human<br/>approval"}
+    OPT --> HUM{"👤 Human approval<br/>(designed by me)"}
     HUM --> ACT["Simulated action<br/>+ Jira ticket"]
     OPT --> REP["📝 Reporting<br/>RAG memory · ChromaDB · Ollama"]
     GW["Gateway + dashboard<br/>Keycloak RBAC"] --- BUS
