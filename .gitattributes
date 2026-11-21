@@ -1,0 +1,3 @@
+# Count the project as Python on GitHub: notebooks and generated Plotly reports are documentation, not source.
+*.ipynb linguist-documentation
+**/reports/figures/*.html linguist-generated

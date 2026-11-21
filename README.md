@@ -1,4 +1,116 @@
-# QoS Buddy
+<div align="center">
+
+<img src="assets/showcase/banner.svg" alt="QoS Buddy: multi-agent AI for network quality of service. 1st Prize in Data Science, ESPRIT 2026" width="100%"/>
+
+<img src="assets/showcase/cards.svg" alt="1st Prize · −31% regret vs rule baseline · 96/111 oracle matches · 98 test cases" width="100%"/>
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-services-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker%20Compose-stack-2496ED?logo=docker&logoColor=white)
+![Keycloak](https://img.shields.io/badge/Keycloak-RBAC-4D4D4D?logo=keycloak&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Streams-DC382D?logo=redis&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-tracking-0194E2?logo=mlflow&logoColor=white)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Jaeger-425CC7?logo=opentelemetry&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-local%20LLM-000000?logo=ollama&logoColor=white)
+
+**[▶ Watch the demo](https://youtu.be/hh9mBwo952o)** · [Team repository](https://github.com/AzizX25/Esprit-PIDS-4DS4-2026-QOS_Buddy) · [Optimization agent](Deployment/optimization%20agent)
+
+</div>
+
+> [!NOTE]
+> This is my fork of our team's ESPRIT capstone, built with industry partner **Amaris** (Jan–Jun 2026). I was
+> **team lead** and owned the **Optimization Agent**. Parts of the industry work are covered by an NDA and are not
+> published here.
+
+## 🎬 Demo
+
+<div align="center">
+<a href="https://youtu.be/hh9mBwo952o">
+  <img src="https://img.youtube.com/vi/hh9mBwo952o/maxresdefault.jpg" alt="QoS Buddy demo video" width="80%"/>
+</a>
+<br/><sub>Click to watch the walkthrough on YouTube</sub>
+</div>
+
+## 👩‍💻 My role: Amani Hassani, Team Lead (Applied AI and MLOps)
+
+- **Leadership.** Led a six-person team, designed the multi-agent architecture and its contracts, and reviewed and
+  merged teammates' work.
+- **Optimization Agent (owner).** Built it end to end: the policy benchmark, the hybrid orchestrator, the policy gate
+  with human approval, the FastAPI service and Svelte UI, MLflow experiment and prompt tracking, Jira ticketing,
+  98 test cases and a GitHub Actions CI workflow.
+- **Platform integration.** Connected the agents through Keycloak SSO/RBAC, Redis Streams consumer groups with retries
+  and dead-letter handling, OpenTelemetry/Jaeger tracing and health-checked Docker Compose services.
+
+## 🏗️ How the agents work together
+
+```mermaid
+flowchart LR
+    MON["📡 Monitoring<br/>iperf3 · ICMP · Wi-Fi · router"] --> BUS[["Redis Streams<br/>event bus"]]
+    BUS --> DET["🚨 Detection<br/>autoencoder"]
+    BUS --> PRED["📈 Prediction<br/>XGBoost / LSTM<br/>SLA-breach risk"]
+    DET --> DIAG["🔎 Diagnostic<br/>root cause · FAISS similarity"]
+    PRED --> DIAG
+    DIAG --> OPT["🎯 Optimization<br/>hybrid bandit policy<br/>+ policy gate"]
+    OPT --> HUM{"👤 Human<br/>approval"}
+    HUM --> ACT["Simulated action<br/>+ Jira ticket"]
+    OPT --> REP["📝 Reporting<br/>RAG memory · ChromaDB · Ollama"]
+    GW["Gateway + dashboard<br/>Keycloak RBAC"] --- BUS
+    OBS["MLflow · OpenTelemetry · Jaeger"] -.- OPT
+
+    style OPT fill:#13285a,stroke:#5ee0ff,color:#ffffff
+    style HUM fill:#fff4e5,stroke:#c98a1b,color:#3a2a05
+```
+
+## 🎯 Optimization Agent: results
+
+The agent chooses a remediation action for each diagnosed incident. I benchmarked every policy on **111 real
+episodes from a chronological hold-out set** (later in time than all training data), against an oracle upper bound and a
+100-run random baseline.
+
+| Policy | Mean reward ↑ | Mean regret ↓ | Oracle matches | Role in the final design |
+|---|---|---|---|---|
+| Oracle (upper bound) | 0.669 | 0.000 | 111 / 111 | reference only |
+| **Hybrid Orchestrator** | **0.646** | **0.023** | **96 / 111** | **deployed policy** |
+| RuleLookup | 0.635 | 0.033 | 92 / 111 | transparent safety anchor and fallback |
+| M8 RewardRanker | 0.635 | 0.033 | 92 / 111 | offline reward-ranking lens |
+| Epsilon-greedy bandit | 0.628 | 0.041 | 102 / 111 | best online learner |
+| M6 LinUCB (contextual) | 0.615 | 0.053 | 80 / 111 | contextual bandit baseline |
+| M7 LinUCB + LLM layer | 0.611 | 0.057 | 80 / 111 | auditable reasoning layer |
+
+**The hybrid cuts regret by 31% compared with the rule baseline** (0.023 vs 0.033). It closes **80%** of the gap
+between random and oracle performance.
+
+<details>
+<summary><b>Method and honest caveats (click to expand)</b></summary>
+
+<br/>
+
+- **Setup.** 662 training and validation episodes and 111 test episodes. The test split uses only real telemetry, and
+  test episodes are excluded from all training. Each episode lets the agent choose from 14 actions, masked by root cause.
+- **Reward.** Rewards come from an intent-based reward model that scores each action against the diagnosed root cause.
+  Actions are **simulated**: QoS Buddy never changes a live network without human approval.
+- **Robustness.** I re-ran the policies with 10–40% of diagnoses deliberately corrupted, 20 repetitions per level, to
+  measure sensitivity to upstream errors.
+- **LLM layer.** In the offline benchmark, the local LLM did not return valid structured choices, so all 111 M7
+  decisions used its deterministic UCB fallback. The gains above come from the bandits and rules. The LLM's role is
+  generating explanations and supporting operators, not driving the benchmark score.
+</details>
+
+<details>
+<summary><b>Team results for the other agents (click to expand)</b></summary>
+
+<br/>
+
+| Agent (built by teammates) | Offline result |
+|---|---|
+| Diagnostic: 8 root causes, augmented benchmark | 81.7% accuracy · 87.1% top-3 hit rate on the test split |
+| Detection: autoencoder | 0.992 AUROC (team-reported) |
+| Prediction | XGBoost/LSTM forecasting of SLA breaches 60 minutes ahead |
+</details>
+
+---
+
+# About the project (team README)
 
 QoS Buddy is an AI-assisted network quality-of-service platform. We built it as a multi-agent system that monitors live network conditions, detects anomalies, predicts service risk, diagnoses likely root causes, recommends remediation actions, and produces operational reports.
 
