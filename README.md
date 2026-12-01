@@ -19,7 +19,8 @@
 
 > [!NOTE]
 > This is my fork of our team's ESPRIT capstone, built with industry partner **Amaris** (Jan–Jun 2026). I was
-> **team lead** and owned the **Optimization Agent**. Parts of the industry work are covered by an NDA and are not
+> **team lead**. I owned the **Optimization Agent**, the **inter-agent communication layer**, the **RAG service**, the
+> **MLOps/LLMOps tooling** and the **final integration**. Parts of the industry work are covered by an NDA and are not
 > published here.
 
 ## 🎬 Demo
@@ -40,9 +41,19 @@
   Actions CI workflow.
 - **Human approval gate (designer).** Designed the human-in-the-loop step where an operator approves or rejects every
   proposed fix before anything is executed.
+- **Inter-agent communication (owner).** Built the event bus the agents talk through: Redis Streams consumer groups
+  with retries and a dead-letter queue, nine event channels specified in
+  [AsyncAPI](Deployment/qos-buddy/contracts/asyncapi.yaml) with typed schemas, one bridge per agent, and
+  OpenTelemetry trace propagation across every hop ([`bus/`](Deployment/qos-buddy/bus)).
+- **RAG service (owner).** Built the shared memory every agent reads and writes: a FastAPI service over a persistent
+  ChromaDB store with sentence-transformer embeddings and Ollama, holding incidents, runbooks, operator notes and
+  preferences ([`rag-service/`](Deployment/qos-buddy/rag-service)).
+- **MLOps and LLMOps (owner).** MLflow experiment tracking and GenAI tracing (agent, tool and LLM spans, token usage),
+  a versioned prompt registry with content hashes and response caching, policy evaluation against an oracle, and
+  telemetry drift reports ([`llmops/`](Deployment/optimization%20agent/deployment/llmops)).
 - **Final application integration.** Integrated all six agents and their features into the final application, connecting
-  them through Keycloak SSO/RBAC, Redis Streams consumer groups with retries
-  and dead-letter handling, OpenTelemetry/Jaeger tracing and health-checked Docker Compose services.
+  them through Keycloak SSO/RBAC, PostgreSQL for approvals and the audit trail, OpenTelemetry/Jaeger tracing and
+  health-checked Docker Compose services.
 
 ## 🏗️ How the agents work together
 
